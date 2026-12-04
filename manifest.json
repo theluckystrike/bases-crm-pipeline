@@ -1,11 +1,11 @@
 {
-	"id": "bases-crm-pipeline",
-	"name": "Bases CRM Pipeline",
-	"version": "1.0.0",
-	"minAppVersion": "1.13.4",
-	"description": "Dedicated CRM and deal pipeline board over Bases files with weighted revenue rollups, follow-up due alerts, interaction callouts, and forecast export.",
-	"author": "Michael Lip",
-	"authorUrl": "https://github.com/theluckystrike",
-	"fundingUrl": "https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565",
-	"isDesktopOnly": false
+  "id": "bases-crm-pipeline",
+  "name": "Bases CRM Pipeline",
+  "version": "1.0.1",
+  "minAppVersion": "1.13.4",
+  "description": "Dedicated CRM and deal pipeline board over Bases files with weighted revenue rollups, follow-up due alerts, interaction callouts, and forecast export.",
+  "author": "Michael Lip",
+  "authorUrl": "https://github.com/theluckystrike",
+  "fundingUrl": "https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565",
+  "isDesktopOnly": false
 }
