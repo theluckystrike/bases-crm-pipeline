@@ -1,7 +1,7 @@
 {
   "id": "bases-crm-pipeline",
   "name": "Bases CRM Pipeline",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "minAppVersion": "1.13.4",
   "description": "Dedicated CRM and deal pipeline board over Bases files with weighted revenue rollups, follow-up due alerts, interaction callouts, and forecast export.",
   "author": "Michael Lip",

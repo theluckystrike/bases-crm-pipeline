@@ -336,4 +336,35 @@ amountProperty: acv
 		expect(report.viewName).toBe('Enterprise Q4');
 		expect(report.scannedDeals).toBe(1);
 	});
+
+	it('parses shorthand amounts, percent probabilities, wikilink accounts, nested tags, and rejects invalid dates', () => {
+		const deal: CrmDealNote = {
+			path: 'Deals/Euro-Expansion.md',
+			title: 'Euro-Expansion',
+			folder: 'Deals',
+			tags: ['crm/emea'],
+			properties: {
+				account: '[[Accounts/Nordic Cloud|Nordic Cloud]]',
+				owner: '[[Team/Sven]]',
+				stage: 'Negotiation',
+				amount: '€45k',
+				probability: '75%',
+				next_followup: '2026-02-30',
+				close_date: '2026-12-20',
+			},
+		};
+		const report = buildCrmPipelineBoard({
+			records: [deal],
+			scopeTag: 'crm',
+			referenceDateIso: '2026-12-02',
+			isPro: true,
+		});
+		expect(report.scannedDeals).toBe(1);
+		expect(report.totalGrossPipeline).toBe(45000);
+		expect(report.totalWeightedRevenue).toBe(33750);
+		const card = report.stages.flatMap((s) => s.cards)[0]!;
+		expect(card.account).toBe('Nordic Cloud');
+		expect(card.owner).toBe('Sven');
+		expect(card.urgency).toBe('missing-followup');
+	});
 });

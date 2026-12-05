@@ -144,7 +144,17 @@ function round2(n: number): number {
 
 function strProp(props: Record<string, unknown>, key: string, fallback = ''): string {
 	const raw = props[key];
-	if (typeof raw === 'string') return raw.trim() || fallback;
+	if (typeof raw === 'string') {
+		const trimmed = raw.trim();
+		if (!trimmed) return fallback;
+		const linkMatch = /^\[\[([^\]|]+)(?:\|([^\]]+))?\]\]$/.exec(trimmed);
+		if (linkMatch) {
+			const target = (linkMatch[2] ?? linkMatch[1] ?? '').trim();
+			const leaf = target.includes('/') ? target.slice(target.lastIndexOf('/') + 1) : target;
+			return leaf.trim() || fallback;
+		}
+		return trimmed;
+	}
 	if (typeof raw === 'number' && Number.isFinite(raw)) return String(raw);
 	return fallback;
 }
@@ -153,8 +163,14 @@ function numProp(props: Record<string, unknown>, key: string): number | null {
 	const raw = props[key];
 	if (typeof raw === 'number' && Number.isFinite(raw)) return raw;
 	if (typeof raw === 'string') {
-		const cleaned = raw.replace(/[$,\s]/g, '');
+		const cleaned = raw.trim().replace(/[$€£¥%,\s]/g, '');
 		if (!cleaned) return null;
+		const suffixMatch = /^([+-]?\d+(?:\.\d+)?)([kKmM])$/.exec(cleaned);
+		if (suffixMatch?.[1] && suffixMatch[2]) {
+			const base = Number(suffixMatch[1]);
+			const mult = suffixMatch[2].toLowerCase() === 'm' ? 1_000_000 : 1_000;
+			return Number.isFinite(base) ? round2(base * mult) : null;
+		}
 		const parsed = Number(cleaned);
 		return Number.isFinite(parsed) ? parsed : null;
 	}
@@ -203,7 +219,14 @@ export function parseStageProbabilitiesCsv(raw: string): Record<string, number> 
 function parseIsoDayMs(iso: string): number | null {
 	const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso.trim());
 	if (!m) return null;
-	const ms = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+	const y = Number(m[1]);
+	const mo = Number(m[2]);
+	const d = Number(m[3]);
+	const dt = new Date(Date.UTC(y, mo - 1, d));
+	if (dt.getUTCFullYear() !== y || dt.getUTCMonth() + 1 !== mo || dt.getUTCDate() !== d) {
+		return null;
+	}
+	const ms = dt.getTime();
 	return Number.isFinite(ms) ? ms : null;
 }
 
@@ -436,7 +459,10 @@ export function buildCrmPipelineBoard(input: CrmPipelineInput): CrmPipelineRepor
 			if (!folderMatch) return false;
 		}
 		if (scopeTag) {
-			const hasTag = rec.tags.some((t) => t.replace(/^#/, '').toLowerCase() === scopeTag);
+			const hasTag = rec.tags.some((t) => {
+				const norm = t.replace(/^#/, '').toLowerCase();
+				return norm === scopeTag || norm.startsWith(`${scopeTag}/`);
+			});
 			if (!hasTag) return false;
 		}
 		return true;
