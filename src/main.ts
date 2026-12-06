@@ -138,6 +138,11 @@ export default class BasesCrmPipelinePlugin extends Plugin {
 	openWhatPro(): void {
 		const modal = openWhatPro(this.app, this.pro, this.manifest.id, this.manifest.name);
 		this.openModals.add(modal);
+		const origOnClose = modal.onClose.bind(modal);
+		modal.onClose = () => {
+			this.openModals.delete(modal);
+			origOnClose();
+		};
 	}
 
 	openPipelineModal(): void {
@@ -157,7 +162,12 @@ export default class BasesCrmPipelinePlugin extends Plugin {
 			) {
 				continue;
 			}
-			const body = await this.app.vault.cachedRead(file);
+			let body = '';
+			try {
+				body = await this.app.vault.cachedRead(file);
+			} catch {
+				body = '';
+			}
 			const rawTags = cache?.tags?.map((t) => t.tag.replace(/^#/, '')) ?? [];
 			const fmTags = Array.isArray(fm.tags)
 				? fm.tags.map((t) => String(t).replace(/^#/, ''))
@@ -231,8 +241,15 @@ export default class BasesCrmPipelinePlugin extends Plugin {
 
 	async copyCurrentPipelineMarkdown(): Promise<void> {
 		const report = await this.evaluateCurrentVault();
-		await navigator.clipboard.writeText(report.markdownSummary);
-		new Notice('Copied CRM pipeline Markdown.');
+		try {
+			if (!navigator.clipboard?.writeText) {
+				throw new Error('Clipboard API unavailable');
+			}
+			await navigator.clipboard.writeText(report.markdownSummary);
+			new Notice('Copied CRM pipeline Markdown.');
+		} catch {
+			new Notice('Could not copy CRM pipeline Markdown to clipboard.');
+		}
 	}
 
 	async runAndExportPipeline(): Promise<void> {
